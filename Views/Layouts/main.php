@@ -6,6 +6,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>MailSYS - <?php echo Title; ?></title>
     <!-- CSS Corporativo -->
-    <link rel="stylesheet" href="public/css/style.css">
+    <link rel="stylesheet" href="public/css/main.css">
+
+    <!-- Aplicar tema antes de renderizar el body -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('mailsys_theme') || 'auto';
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const resolved = (savedTheme === 'auto') ? (prefersDark ? 'dark' : 'light') : savedTheme;
+            document.documentElement.setAttribute('data-theme', resolved);
+        })();
+    </script>
 </head>
 <body>

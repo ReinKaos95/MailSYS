@@ -50,7 +50,18 @@
 <div id="tab-cuenta" class="tab-content active">
     <div class="window-header">
         <h2>Perfil de Usuario</h2>
+
     </div>
+
+<div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);">
+    <label for="themeSelector">Apariencia de la Interfaz</label>
+    <select id="themeSelector" onchange="setTheme(this.value)">
+        <option value="auto">🖥️ Automático (Sistema)</option>
+        <option value="light">☀️ Modo Claro</option>
+        <option value="dark">🌙 Modo Oscuro</option>
+    </select>
+</div>
+
 
     <!-- Alertas de error/éxito -->
     <?php if (isset($_GET['error'])): ?>
