@@ -53,15 +53,6 @@
 
     </div>
 
-<div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);">
-    <label for="themeSelector">Apariencia de la Interfaz</label>
-    <select id="themeSelector" onchange="setTheme(this.value)">
-        <option value="auto">🖥️ Automático (Sistema)</option>
-        <option value="light">☀️ Modo Claro</option>
-        <option value="dark">🌙 Modo Oscuro</option>
-    </select>
-</div>
-
 
     <!-- Alertas de error/éxito -->
     <?php if (isset($_GET['error'])): ?>
@@ -149,11 +140,16 @@
                                             <?php echo strtoupper($u['rol_nombre']); ?>
                                         </span>
                                     </td>
-                                    <td>
-                                        <?php if ($u['rol_nombre'] !== 'superadmin'): ?>
-                                            <button style="margin: 0; padding: 4px 8px; font-size: 12px; background: #dc2626;">Suspender</button>
-                                        <?php endif; ?>
-                                    </td>
+<td style="padding: 8px;">
+    <?php if ($u['rol_nombre'] !== 'superadmin' && $u['id'] != $_SESSION['user_id']): ?>
+        <a href="index.php?action=toggleUserStatus&id=<?php echo $u['id']; ?>&from=config"
+           onclick="return confirm('¿Deseas cambiar el estado de este usuario?');">
+            <button type="button" style="margin: 0; padding: 4px 8px; font-size: 12px; width: auto; background: <?php echo ($u['estado'] ?? 'activo') === 'activo' ? '#dc2626' : '#16a34a'; ?>;">
+                <?php echo ($u['estado'] ?? 'activo') === 'activo' ? 'Suspender' : 'Reactivar'; ?>
+            </button>
+        </a>
+    <?php endif; ?>
+</td>
                                 </tr>
                             <?php endforeach; ?>
                         <?php else: ?>

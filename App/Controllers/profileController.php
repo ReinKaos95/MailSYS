@@ -106,6 +106,27 @@ class profileController
 	    }
 	}
 
+public function toggleStatus()
+{
+    if (($_SESSION['user_role'] ?? '') !== 'superadmin') {
+        header('Location: index.php?action=dashboard');
+        exit;
+    }
+
+    $userId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+    if ($userId && $userId != $_SESSION['user_id']) {
+        $this->userModel->toggleUserStatus($userId);
+    }
+
+    // Redirige al panel de administración o pestaña de configuración
+    $origen = $_GET['from'] ?? 'admin';
+    if ($origen === 'config') {
+        header('Location: index.php?action=config&tab=usuarios&status=user_updated');
+    } else {
+        header('Location: index.php?action=adminUsers&status=user_updated');
+    }
+    exit;
+}
 
 public function update() 
 {

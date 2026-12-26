@@ -34,18 +34,32 @@ class User
 		]);
 	}
 
-	public function getAllUsers()
-	{
-	    $stmt = $this->db->prepare("
-	        SELECT u.id, u.nombre, u.correo, r.nombre AS rol_nombre 
-	        FROM usuarios u
-	        INNER JOIN roles r ON u.rol_id = r.id
-	        ORDER BY u.id DESC
-	    ");
-	    $stmt->execute();
-	    return $stmt->fetchAll();
-	}
+// Cambiar el estado entre 'activo' y 'suspendido'
+public function toggleUserStatus($userId)
+{
+    $stmt = $this->db->prepare("
+        UPDATE usuarios 
+        SET estado = CASE 
+            WHEN estado = 'activo' THEN 'suspendido' 
+            ELSE 'activo' 
+        END 
+        WHERE id = :id AND rol_id != 1
+    ");
+    return $stmt->execute(['id' => $userId]);
+}
 
+// Actualizar getAllUsers para incluir el estado
+public function getAllUsers()
+{
+    $stmt = $this->db->prepare("
+        SELECT u.id, u.nombre, u.correo, u.estado, r.nombre AS rol_nombre 
+        FROM usuarios u
+        INNER JOIN roles r ON u.rol_id = r.id
+        ORDER BY u.id DESC
+    ");
+    $stmt->execute();
+    return $stmt->fetchAll();
+}
 	public function createUserByAdmin($nombre, $correo, $password, $rolId = 2)
 	{
 	    $stmt = $this->db->prepare("

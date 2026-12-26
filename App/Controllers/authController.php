@@ -30,6 +30,11 @@ public function login()
         $user = $this->userModel->getUserByEmail($email);
 
         if ($user && password_verify($password, $user['password'])) {
+    if (isset($user['estado']) && $user['estado'] === 'suspendido') {
+        $error = "Tu cuenta se encuentra suspendida. Contacta al administrador.";
+        require_once ROOT_PATH . 'Views/Auth/index.php';
+        return;
+    }
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['user_email'] = $user['correo'];
             $_SESSION['user_name'] = $user['nombre'];

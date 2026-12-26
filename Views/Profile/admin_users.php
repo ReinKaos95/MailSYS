@@ -1,59 +1,90 @@
 <?php require_once ROOT_PATH . 'App/Config/define.php'; ?>
-<?php include 'Views/Layouts/main.php'; ?>
+<?php include ROOT_PATH . 'Views/Layouts/main.php'; ?>
 
+<div class="card-auth" style="max-width: 900px; width: 95%; margin: 40px auto; padding: 28px;">
+    
+    <div class="window-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2>Gestión de Usuarios</h2>
+        <a href="index.php?action=config&tab=usuarios" style="color: var(--primary); text-decoration: none; font-size: 14px; font-weight: 500;">
+            ← Volver a Configuración
+        </a>
+    </div>
 
-<div class="y2k-window" style="max-width: 800px;">
-	<div class="y2k-window-header">
-		<span>MailSYS - User_Management.exe [SUPERADMIN]</span>
-		<div class="y2k-window-controls">
-			<span></span><span></span><span></span>
-		</div>
-	</div>
+    <?php if (isset($_GET['status']) && $_GET['status'] === 'user_updated'): ?>
+        <div class="alert-success" style="margin-bottom: 16px;">
+            Estado del usuario modificado con éxito.
+        </div>
+    <?php endif; ?>
 
-	<div class="y2k-window-body">
-		<h1>Control de Usuarios</h1>
+    <div style="border: 1px solid var(--border); border-radius: var(--radius-sm); overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Correo</th>
+                    <th>Nombre</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th style="text-align: center;">Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if (!empty($listaUsuarios) && is_array($listaUsuarios)): ?>
+                    <?php foreach ($listaUsuarios as $u): ?>
+                        <tr>
+                            <td><?php echo $u['id']; ?></td>
+                            <td><?php echo htmlspecialchars($u['correo']); ?></td>
+                            <td><?php echo htmlspecialchars($u['nombre'] ?? 'Sin asignar'); ?></td>
+                            <td>
+                                <span class="user-badge" style="<?php echo $u['rol_nombre'] === 'superadmin' ? 'background: #fef3c7; color: #92400e;' : ''; ?>">
+                                    <?php echo strtoupper($u['rol_nombre']); ?>
+                                </span>
+                            </td>
+                            <td>
+                                <?php if (($u['estado'] ?? 'activo') === 'activo'): ?>
+                                    <span style="color: #166534; background: #dcfce7; padding: 3px 8px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 600;">
+                                        Activo
+                                    </span>
+                                <?php else: ?>
+                                    <span style="color: #991b1b; background: #fee2e2; padding: 3px 8px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 600;">
+                                        Suspendido
+                                    </span>
+                                <?php endif; ?>
+                            </td>
+                            <td style="text-align: center;">
+                                <?php if ($u['rol_nombre'] !== 'superadmin' && $u['id'] != $_SESSION['user_id']): ?>
+                                    <?php if (($u['estado'] ?? 'activo') === 'activo'): ?>
+                                        <a href="index.php?action=toggleUserStatus&id=<?php echo $u['id']; ?>&from=admin" 
+                                           onclick="return confirm('¿Seguro que deseas suspender a este usuario? No podrá iniciar sesión.');">
+                                            <button type="button" style="margin: 0; padding: 5px 10px; font-size: 12px; background: #dc2626; width: auto;">
+                                                Suspender
+                                            </button>
+                                        </a>
+                                    <?php else: ?>
+                                        <a href="index.php?action=toggleUserStatus&id=<?php echo $u['id']; ?>&from=admin"
+                                           onclick="return confirm('¿Deseas reactivar la cuenta de este usuario?');">
+                                            <button type="button" style="margin: 0; padding: 5px 10px; font-size: 12px; background: #16a34a; width: auto;">
+                                                Reactivar
+                                            </button>
+                                        </a>
+                                    <?php endif; ?>
+                                <?php else: ?>
+                                    <span style="color: var(--text-muted); font-size: 12px;">Protegido</span>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 18px; color: var(--text-muted);">
+                            No hay usuarios registrados.
+                        </td>
+                    </tr>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
 
-		<div style="background: rgba(3, 15, 38, 0.8); border: 1px solid rgba(0,240,255,0.4); border-radius: 15px; padding: 15px; overflow-x: auto;">
-			<table style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: left;">
-				<thead>
-					<tr style="border-bottom: 1px solid var(--cyan-glow); color: var(--cyan-glow);">
-						<th style="padding: 8px;">ID</th>
-						<th style="padding: 8px;">Correo</th>
-						<th style="padding: 8px;">Nombre</th>
-						<th style="padding: 8px;">Rol</th>
-						<th style="padding: 8px;">Acciones</th>
-					</tr>
-				</thead>
-				<tbody>
-				    <?php if (!empty($listaUsuarios) && is_array($listaUsuarios)): ?>
-				        <?php foreach ($listaUsuarios as $u): ?>
-				            <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
-				                <td style="padding: 8px;"><?php echo $u['id']; ?></td>
-				                <td style="padding: 8px;"><?php echo htmlspecialchars($u['correo']); ?></td>
-				                <td style="padding: 8px;"><?php echo htmlspecialchars($u['nombre'] ?? 'Sin asignar'); ?></td>
-				                <td style="padding: 8px;">
-				                    <span style="color: <?php echo $u['rol_nombre'] === 'superadmin' ? '#00ffaa' : '#ffffff'; ?>;">
-				                        <?php echo strtoupper($u['rol_nombre']); ?>
-				                    </span>
-				                </td>
-				                <td style="padding: 8px;">
-				                    <?php if ($u['rol_nombre'] !== 'superadmin'): ?>
-				                        <button style="margin: 0; padding: 4px 8px; font-size: 10px; background: #660022;">Suspender</button>
-				                    <?php endif; ?>
-				                </td>
-				            </tr>
-				        <?php endforeach; ?>
-				    <?php else: ?>
-				        <tr>
-				            <td colspan="5" style="text-align: center; padding: 15px; color: #a0c0d0;">No hay usuarios registrados.</td>
-				        </tr>
-				    <?php endif; ?>
-				</tbody>
-			</table>
-		</div>
-
-		<div style="margin-top: 20px; text-align: center;">
-			<a href="index.php?action=config">&lt;&lt; Volver a Configuración</a>
-		</div>
-	</div>
 </div>
+</body>
+</html>

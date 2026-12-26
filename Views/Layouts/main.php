@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>MailSYS - <?php echo Title; ?></title>
     <!-- CSS Corporativo -->
-    <link rel="stylesheet" href="public/css/main.css">
+    <link rel="stylesheet" href="public/css/style.css">
 
     <!-- Aplicar tema antes de renderizar el body -->
     <script>
@@ -19,3 +19,4 @@
     </script>
 </head>
 <body>
+    <script src="Public/js/theme.js?v=3"></script>

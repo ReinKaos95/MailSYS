@@ -99,6 +99,11 @@ switch ($action) {
         if (!isset($_SESSION['user_id'])) { header('Location: index.php'); exit; }
         $profile->storeDevLog();
         break;
+case 'toggleUserStatus':
+    if (!isset($_SESSION['user_id'])) { header('Location: index.php'); exit; }
+    $profile->toggleStatus();
+    break;
+        
     default:
         $auth->index();
         break;
