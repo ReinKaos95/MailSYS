@@ -29,7 +29,6 @@ class User extends Authenticatable
         'remember_token',
     ];
 
-<<<<<<< HEAD
 	public function createUser($correo, $password)
 	{
 		$passwordHash = password_hash($password, PASSWORD_DEFAULT);
@@ -81,10 +80,7 @@ public function getAllUsers()
 	    ]);
 	}
 
-	/* public function storeUserByAdmin()
-=======
-    protected function casts(): array
->>>>>>> 00cd25f (porteo a Laravel)
+	 public function storeUserByAdmin()
     {
         return [
             'email_verified_at' => 'datetime',
