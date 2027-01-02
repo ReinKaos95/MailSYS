@@ -102,8 +102,10 @@ body {
 
 /* --- Contenedor de 2 Columnas (Dashboard / Config) --- */
 .main-container {
-  display: flex;
-  gap: 24px;
+display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    margin-top: 20px;
 }
 
 /* Menú Lateral (Sidebar) */

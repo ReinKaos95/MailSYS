@@ -1,28 +1,35 @@
-<?php 
+<?php
 
+namespace App\Models;
 
-class User
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+
+class User extends Authenticatable
 {
-	private $db;
+    use HasFactory, Notifiable;
 
-	public function __construct()
-	{
-		$conn = new connection();
-		$this->db = $conn->connect();
-	}
+    protected $fillable = [
+        'rol_id',
+        'estado',
+        'name',
+        'email',
+        'password',
+        'foto',
+        'seccion_trabajo',
+        'fecha_nacimiento',
+        'cedula',
+    ];
 
-	public function getUserByEmail($email)
-	{
-	    $stmt = $this->db->prepare("
-	        SELECT u.*, r.nombre AS rol_nombre 
-	        FROM usuarios u
-	        INNER JOIN roles r ON u.rol_id = r.id
-	        WHERE u.correo = :email LIMIT 1
-	    ");
-	    $stmt->execute(['email' => $email]);
-	    return $stmt->fetch();
-	}
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
 
+<<<<<<< HEAD
 	public function createUser($correo, $password)
 	{
 		$passwordHash = password_hash($password, PASSWORD_DEFAULT);
@@ -75,79 +82,42 @@ public function getAllUsers()
 	}
 
 	/* public function storeUserByAdmin()
+=======
+    protected function casts(): array
+>>>>>>> 00cd25f (porteo a Laravel)
     {
-        if (($_SESSION['user_role'] ?? '') !== 'superadmin') {
-            header('Location: index.php?action=dashboard');
-            exit;
-        }
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed', // Laravel hashea automáticamente al guardar
+            'fecha_nacimiento' => 'date', // Instancia de Carbon automática
+        ];
+    }
 
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $nombre   = trim($_POST['nombre'] ?? '');
-            $correo   = trim($_POST['correo'] ?? '');
-            $password = trim($_POST['password'] ?? '');
-            $rolId    = intval($_POST['rol_id'] ?? 2);
+    // Relaciones
+    public function role(): BelongsTo
+    {
+        return $this->belongsTo(Role::class, 'rol_id');
+    }
 
-            if (!empty($correo) && !empty($password)) {
-                $this->userModel->createUserByAdmin($nombre, $correo, $password, $rolId);
-            }
+    public function agendaEventos(): HasMany
+    {
+        return $this->hasMany(AgendaEvento::class, 'user_id');
+    }
 
-            header('Location: index.php?action=config&tab=usuarios&status=created');
-            exit;
-        }
-    }*/
+    // Helpers de acceso y estado
+    public function isSuperAdmin(): bool
+    {
+        return $this->role?->nombre === 'superadmin';
+    }
 
-	public function updateUser($userId, $datos = []) 
-	{
-	    $fields = [];
-	    $params = ['id' => $userId];
+    public function isActivo(): bool
+    {
+        return $this->estado === 'activo';
+    }
 
-	    if (!empty($datos['nombre'])) {
-	        $fields[] = "nombre = :nombre";
-	        $params['nombre'] = $datos['nombre'];
-	    }
-
-	    if (!empty($datos['password'])) {
-	        $fields[] = "password = :password";
-	        $params['password'] = password_hash($datos['password'], PASSWORD_DEFAULT);
-	    }
-
-	    if (isset($datos['foto'])) {
-	        $fields[] = "foto = :foto";
-	        $params['foto'] = $datos['foto'];
-	    }
-
-	    if (isset($datos['seccion_trabajo'])) {
-	        $fields[] = "seccion_trabajo = :seccion_trabajo";
-	        $params['seccion_trabajo'] = $datos['seccion_trabajo'];
-	    }
-
-	    if (!empty($datos['fecha_nacimiento'])) {
-	        $fields[] = "fecha_nacimiento = :fecha_nacimiento";
-	        $params['fecha_nacimiento'] = $datos['fecha_nacimiento'];
-	    }
-
-	    if (!empty($datos['cedula'])) {
-	        $fields[] = "cedula = :cedula";
-	        $params['cedula'] = $datos['cedula'];
-	    }
-
-	    if (empty($fields)) {
-	        return false;
-	    }
-
-	    $sql = "UPDATE usuarios SET " . implode(', ', $fields) . " WHERE id = :id";
-	    $stmt = $this->db->prepare($sql);
-	    return $stmt->execute($params);
-	}
-
-	// Método utilitario para verificar si la cédula ya pertenece a otro usuario
-	public function isCedulaTaken($cedula, $currentUserId) 
-	{
-	    $stmt = $this->db->prepare("SELECT id FROM usuarios WHERE cedula = :cedula AND id != :id LIMIT 1");
-	    $stmt->execute(['cedula' => $cedula, 'id' => $currentUserId]);
-	    return (bool) $stmt->fetch();
-	}
-
+    // Accesor: $user->edad (reemplaza tu función obtenerEdad() usando Carbon)
+    public function getEdadAttribute(): ?int
+    {
+        return $this->fecha_nacimiento?->age;
+    }
 }
-
- ?>

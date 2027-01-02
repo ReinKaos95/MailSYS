@@ -21,8 +21,9 @@ function cargarNotasFecha(fecha) {
     const ul = document.getElementById('listaNotas');
     ul.innerHTML = '<li>Cargando notas...</li>';
 
-    fetch(`index.php?action=getNotes&fecha=${fecha}`)
-        .then(response => {
+fetch(`/agenda?fecha=${encodeURIComponent(fecha)}`)
+    .then(res => res.json())
+    .then(notas => {
             if (!response.ok) throw new Error('Error en la respuesta del servidor');
             return response.json();
         })
